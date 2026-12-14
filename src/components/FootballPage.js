@@ -1147,6 +1147,8 @@ export default function FootballPage() {
         )}
         {section === 'rankings' && (
           <>
+            {/* Draws itself only once the committee has set the field. */}
+            {league.key === 'fbs' && <CfpBracketPanel key={season} season={season} />}
             <RankingsBoard
               sport={league.sport}
               season={season}
@@ -1154,8 +1156,6 @@ export default function FootballPage() {
               accent="ftbl"
               title={league.label}
             />
-            {/* Draws itself only once the committee has set the field. */}
-            {league.key === 'fbs' && <CfpBracketPanel key={season} season={season} />}
           </>
         )}
         {section === 'projections' && (
