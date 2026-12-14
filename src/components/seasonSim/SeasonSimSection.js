@@ -4,6 +4,7 @@ import ProjectionTable from './ProjectionTable';
 import BracketView from './BracketView';
 import TeamDrilldown from './TeamDrilldown';
 import { METHOD_URL, fmtComputedAt, fmtPct } from './simFormat';
+import { settledSeeds } from './cfpTree';
 import '../styles/SeasonSim.css';
 
 /**
@@ -53,6 +54,8 @@ export default function SeasonSimSection({ sport, season }) {
   const close = useCallback(() => setSelected(null), []);
   const select = useCallback((abbr) => { if (teamsByAbbr.has(abbr)) setSelected(abbr); }, [teamsByAbbr]);
 
+  // After selection day the sim plays the committee's real bracket, not a proxy field.
+  const fieldSet = sport === 'cfb' && !!settledSeeds(data?.bracket || []);
   const methodUrl = meta.method_url || METHOD_URL;
   const shownWeek = meta.as_of_week ?? week;
   const exportParams = { season: meta.season || season, week: shownWeek };
@@ -63,7 +66,9 @@ export default function SeasonSimSection({ sport, season }) {
       <strong>Experimental shadow model.</strong>{' '}
       {sport === 'nfl'
         ? 'Every remaining game is played out thousands of times from the current ratings, including how unsure those ratings are; then the playoffs are seeded and played out.'
-        : 'Every remaining game is played out thousands of times from the current ratings, including how unsure those ratings are; then conference title games and a 12-team playoff are filled and played out. The CFP field comes from a committee-proxy ranking, not the real committee.'}
+        : fieldSet
+          ? 'The committee has set the field, so the 12-team playoff is played out thousands of times from the real bracket and the current ratings, including how unsure those ratings are. Games already played count as they finished.'
+          : 'Every remaining game is played out thousands of times from the current ratings, including how unsure those ratings are; then conference title games and a 12-team playoff are filled and played out. The CFP field comes from a committee-proxy ranking, not the real committee.'}
       {' '}These are odds, not predictions: a 30% team misses the playoffs 7 times in 10.
       {' '}<a href={methodUrl}>How the simulation works</a>
     </div>
@@ -125,15 +130,23 @@ export default function SeasonSimSection({ sport, season }) {
       </section>
 
       <section className="ft-panel ssim-panel">
-        <div className="ssim-head"><h2 className="ssim-h2">Most likely bracket</h2></div>
-        <p className="ssim-note">
-          {sport === 'nfl'
-            ? 'A consensus field: each division\'s most likely winner plus the three most likely wild cards per conference, '
-            : 'A consensus field: the 12 teams most likely to make the CFP, '}
-          ordered by expected seed, then the likeliest winner of each game. Each percentage
-          is how often that team filled that spot across simulations; this bracket as a whole
-          is still unlikely. Open a slot to see who else could be there.
-        </p>
+        <div className="ssim-head"><h2 className="ssim-h2">{fieldSet ? 'Playoff bracket' : 'Most likely bracket'}</h2></div>
+        {fieldSet ? (
+          <p className="ssim-note">
+            The committee&apos;s field and seeds, then the likeliest winner of each game. Each
+            percentage is how often that team filled that spot across simulations. Open a slot
+            to see who else could be there.
+          </p>
+        ) : (
+          <p className="ssim-note">
+            {sport === 'nfl'
+              ? 'A consensus field: each division\'s most likely winner plus the three most likely wild cards per conference, '
+              : 'A consensus field: the 12 teams most likely to make the CFP, '}
+            ordered by expected seed, then the likeliest winner of each game. Each percentage
+            is how often that team filled that spot across simulations; this bracket as a whole
+            is still unlikely. Open a slot to see who else could be there.
+          </p>
+        )}
         {meta.note && <p className="ssim-note">{meta.note}</p>}
         <BracketView bracket={data.bracket} onSelect={select} />
       </section>

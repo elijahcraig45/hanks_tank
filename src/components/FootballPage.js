@@ -7,6 +7,7 @@ import RankingsBoard from './RankingsBoard';
 import FootballDiagnostics from './FootballDiagnostics';
 import ModelsPage from './models/ModelsPage';
 import SeasonSimSection from './seasonSim/SeasonSimSection';
+import CfpBracketPanel from './seasonSim/CfpBracketPanel';
 import './styles/FootballPage.css';
 
 /**
@@ -1145,13 +1146,17 @@ export default function FootballPage() {
           />
         )}
         {section === 'rankings' && (
-          <RankingsBoard
-            sport={league.sport}
-            season={season}
-            division={league.division}
-            accent="ftbl"
-            title={league.label}
-          />
+          <>
+            <RankingsBoard
+              sport={league.sport}
+              season={season}
+              division={league.division}
+              accent="ftbl"
+              title={league.label}
+            />
+            {/* Draws itself only once the committee has set the field. */}
+            {league.key === 'fbs' && <CfpBracketPanel key={season} season={season} />}
+          </>
         )}
         {section === 'projections' && (
           <SeasonSimSection key={`${league.sport}-${season}`} sport={league.sport} season={season} />
